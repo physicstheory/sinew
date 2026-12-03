@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { chromium } = require(process.env.PW_PATH || 'playwright');
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root = path.resolve(process.argv[2] || '.');
+const srv = http.createServer((q,r)=>{ let u=q.url.split('?')[0]; let f=path.join(root,u==='/sheet.html'?'../test/sheet.html':'public'+u);
+ if(u==='/sheet.html') f=path.resolve(root,'test/sheet.html'); else f=path.join(root,'public',u);
+ try{ const b=fs.readFileSync(f); r.setHeader('content-type',f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'text/plain'); r.end(b);}catch{r.statusCode=404;r.end()} }).listen(0);
+const port = srv.address().port;
+const qs = process.argv[3] || '';
+const out = process.argv[4] || '/tmp/sheet.png';
+const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1700,height:900},deviceScaleFactor:1});
+p.on('pageerror',e=>console.log('PAGEERR',e.message)); p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
+await p.goto(`http://localhost:${port}/sheet.html?${qs}`); await p.waitForFunction(()=>document.title==='ready');
+console.log('errors',await p.evaluate(()=>window.errors));
+await p.screenshot({path:out,fullPage:true}); await b.close(); srv.close();

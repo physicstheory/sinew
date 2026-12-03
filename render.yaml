@@ -1,0 +1,17 @@
+# One-click deploy: https://render.com/deploy?repo=<your GitHub repo URL>
+services:
+  - type: web
+    name: sinew
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance; accounts live on it
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: sinew-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PARALLEL_API_KEY
+        sync: false          # you'll be prompted for it (optional: leave blank to run without live search)
+      - key: REPRISE_API_URL
+        sync: false          # optional: your Reprise backend base URL

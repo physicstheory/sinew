@@ -1,0 +1,13 @@
+{
+  "name": "sinew",
+  "version": "1.0.0",
+  "description": "Sinew — an anatomical workout guide with animated muscle-map figures, a personal coach, accounts and Reprise sync.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev:reprise": "node dev/mock-reprise.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

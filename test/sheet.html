@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#0b0d10;color:#ddd;font:12px system-ui}
+.g{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:4px;padding:4px}
+.c{background:#12161b;border:1px solid #222;position:relative}
+.c b{position:absolute;left:6px;top:4px;font-size:11px;z-index:2}
+.rig{width:100%;display:block}
+.sk{stroke:rgba(255,255,255,.14);stroke-width:1}
+.m{fill:url(#p-fiber);stroke:rgba(255,190,160,.2);stroke-width:.6}
+.m.p{fill:url(#g-hot);stroke:#ffb089}.m.s{fill:url(#g-warm);fill-opacity:.7;stroke:#ffe19a}
+.face{fill:none;stroke:#10141a;stroke-width:5}
+</style><body><div class="g" id="g"></div>
+<script type="module">
+import {EXERCISES} from '/js/exercises.js';
+import {createRig, Player} from '/js/figure.js';
+const q=new URLSearchParams(location.search);
+const only=q.get('ids')?.split(',');
+const ki=q.get('k');
+const g=document.getElementById('g'); if(q.get('cols'))g.style.setProperty('--cols',q.get('cols'));
+window.errors=[];
+addEventListener('error',e=>window.errors.push(e.message));
+for(const ex of EXERCISES){
+  if(only && !only.includes(ex.id))continue;
+  const n=ex.keys.length;
+  const idxs = ki==='last'? [n-1] : ki!=null? [Number(ki)] : [...Array(n).keys()];
+  for(const i of idxs){
+    const c=document.createElement('div');c.className='c';c.innerHTML=`<b>${ex.id} · ${ex.keys[i].n}</b>`;g.appendChild(c);
+    try{
+      const rig=createRig(c,ex,{crop:q.get('crop')||undefined});
+      const pl=new Player(rig,ex);
+      pl.seekKey(i);
+    }catch(e){window.errors.push(ex.id+': '+e.stack)}
+  }
+}
+document.title='ready';
+</script>
