@@ -24,6 +24,9 @@ cd sinew && git init && git add -A && git commit -m "Sinew"
 gh repo create sinew --private --source=. --push
 ```
 then open `https://render.com/deploy?repo=https://github.com/<you>/sinew`, press **Apply**, and open the URL it gives you.
+The default `render.yaml` is the **free** plan: no disk, and it sleeps when idle (first request after a nap takes ~30–60 s;
+the installed app still opens instantly from its offline cache). Accounts last until the next restart/redeploy. For
+permanent accounts use a paid plan with a disk at `/data`.
 Add `PARALLEL_API_KEY` (and `REPRISE_API_URL`) when prompted, or later under Environment. Accounts are stored on the
 1 GB disk mounted at `/data`. Prefer Fly.io? `fly launch --no-deploy --copy-config && fly volumes create sinew_data --size 1 && fly deploy`.
 
@@ -45,6 +48,7 @@ works as a normal mobile site there, but install-as-app and offline need HTTPS.
 | `PORT` | default `3000` |
 | `DATA_DIR` | where accounts live (`data/db.json`, `data/secret.key`), default `./data` |
 | `SECURE_COOKIES=1` | set behind HTTPS |
+| `SINEW_SECRET` | long random string that encrypts stored Reprise tokens (use on hosts without a persistent disk) |
 | `PARALLEL_API_KEY` | enables live research. Without it the coach still works from the built-in library and says search is offline |
 | `REPRISE_API_URL` | base URL of your Reprise backend. Unset = export-only mode (file / copy / deep link) |
 | `REPRISE_LOGIN_PATH` | default `/auth/login` — `POST {email,password}` → `{token}` |

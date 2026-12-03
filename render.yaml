@@ -1,17 +1,18 @@
-# One-click deploy: https://render.com/deploy?repo=<your GitHub repo URL>
+# Free deploy: https://render.com/deploy?repo=https://github.com/physicstheory/sinew
+# Free tier = no persistent disk and the service sleeps after ~15 min idle (first request wakes it in ~30-60 s).
+# Accounts/saved programs are kept only until the next restart or redeploy; guests are unaffected.
+# To keep accounts permanently, switch to a paid plan and add:  disk: {name: sinew-data, mountPath: /data, sizeGB: 1}
 services:
   - type: web
     name: sinew
     runtime: docker
-    plan: starter            # a persistent disk needs a paid instance; accounts live on it
+    plan: free
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: sinew-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
+      - key: SINEW_SECRET
+        generateValue: true
       - key: PARALLEL_API_KEY
-        sync: false          # you'll be prompted for it (optional: leave blank to run without live search)
+        sync: false          # optional: leave blank to run without live search
       - key: REPRISE_API_URL
         sync: false          # optional: your Reprise backend base URL
